@@ -1,0 +1,11 @@
+target/
+.idea/
+.env
+*.iml
+*.log
+*.laccdb
+*.dump
+*.dump.check
+*.key
+*.conf
+*.part

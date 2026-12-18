@@ -1,0 +1,85 @@
+@startuml
+!pragma layout smetana
+hide circle
+hide methods
+skinparam monochrome true
+skinparam shadowing false
+skinparam roundcorner 0
+skinparam backgroundColor white
+skinparam classBackgroundColor white
+skinparam classHeaderBackgroundColor white
+skinparam classBorderColor black
+skinparam arrowColor black
+skinparam defaultFontName Arial
+skinparam classFontStyle bold
+skinparam classFontSize 18
+skinparam classAttributeFontSize 16
+skinparam nodesep 42
+skinparam ranksep 20
+skinparam dpi 240
+
+entity "application__config" as app {
+  id : bigint  [PK]
+  --
+  name : varchar(100)  [UQ]
+  health_url : varchar(2048)  [UQ]
+  created_at : timestamptz
+  last_status : varchar(4)  ?
+  last_checked_at : timestamptz  ?
+}
+
+entity "monitor__check" as check {
+  id : bigint  [PK]
+  --
+  application_id : bigint  [FK]
+  checked_at : timestamptz
+  status : varchar(4)
+  reason : varchar(40)
+  http_status : integer  ?
+  duration_ms : bigint
+}
+
+entity "access__user" as account {
+  username : varchar(64)  [PK]
+  --
+  password : varchar(100)
+  enabled : boolean
+}
+
+entity "access__role" as permission {
+  {field} username : varchar(64)  [PK, FK]
+  {field} authority : varchar(32)  [PK]
+}
+
+entity "audit_log" as audit {
+  id : bigint  [PK]
+  --
+  changed_at : timestamptz
+  changed_by : text
+  action : text
+  application_id : bigint
+  old_name : varchar(100)  ?
+  new_name : varchar(100)  ?
+  old_health_url : varchar(2048)  ?
+  new_health_url : varchar(2048)  ?
+}
+
+entity "backup_log" as backup {
+  id : bigint  [PK]
+  --
+  started_at : timestamptz
+  status : text
+  size_bytes : bigint
+  duration_ms : bigint
+  file_name : text
+  detail : text  ?
+}
+
+app ||-right-o{ check
+account ||-right-o{ permission
+app -[hidden]down- account
+check -[hidden]down- permission
+account -[hidden]down- audit
+permission -[hidden]down- backup
+audit -[hidden]right- backup
+@enduml

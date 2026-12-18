@@ -1,0 +1,85 @@
+@startuml
+!pragma layout smetana
+hide circle
+hide methods
+skinparam monochrome true
+skinparam shadowing false
+skinparam roundcorner 0
+skinparam backgroundColor white
+skinparam classBackgroundColor white
+skinparam classHeaderBackgroundColor white
+skinparam classBorderColor black
+skinparam arrowColor black
+skinparam defaultFontName Arial
+skinparam classFontStyle bold
+skinparam classFontSize 18
+skinparam classAttributeFontSize 16
+skinparam nodesep 42
+skinparam ranksep 20
+skinparam dpi 240
+
+entity "Приложение" as app {
+  Код приложения
+  --
+  Название
+  Адрес проверки
+  Дата регистрации
+  Последнее состояние
+  Время последней проверки
+}
+
+entity "Проверка" as check {
+  Код проверки
+  --
+  Код приложения
+  Время проверки
+  Состояние
+  Причина
+  Код ответа HTTP
+  Длительность запроса
+}
+
+entity "Пользователь" as account {
+  Имя пользователя
+  --
+  Хеш пароля
+  Признак активности
+}
+
+entity "Назначение роли" as permission {
+  Имя пользователя
+  Название роли
+}
+
+entity "Изменение настроек" as audit {
+  Код события
+  --
+  Время изменения
+  Исполнитель
+  Операция
+  Код приложения
+  Прежнее название
+  Новое название
+  Прежний адрес
+  Новый адрес
+}
+
+entity "Резервное копирование" as backup {
+  Код запуска
+  --
+  Время начала
+  Результат
+  Размер архива
+  Длительность копирования
+  Имя файла
+  Этап выполнения
+}
+
+app ||-right-o{ check
+account ||-right-o{ permission
+app -[hidden]down- account
+check -[hidden]down- permission
+account -[hidden]down- audit
+permission -[hidden]down- backup
+audit -[hidden]right- backup
+@enduml
